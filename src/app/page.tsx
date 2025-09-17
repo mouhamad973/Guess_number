@@ -1,103 +1,138 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useState } from "react";
 
+function getRandomInt(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [guess, setGuess] = useState<number>(0);
+  const [shake, setShake] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const [value, setValue] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
+  const [L, setL] = useState<number>(0);
+  const [U, setU] = useState<number>(1000);
+  const [win, setWin] = useState<boolean>(false);
+  const [showToast, setShowToast] = useState<boolean>(false);
+  const [attempt, setAttempt] = useState<number>(0);
+
+  const showMessage = (msg: string, isWin = false) => {
+    setMessage(msg);
+    setWin(isWin);
+    setShowToast(true);
+  };
+  const validateNumber = () => {
+    setAttempt((prev) => prev + 1);
+
+    const numValue = Number(value);
+
+    if (isNaN(numValue) || numValue < 0 || numValue > 1000 || value === "") {
+      setMessage("⚠️ Entrez un nombre entre 0 et 1000 !");
+      return;
+    }
+
+    if (numValue <= L || numValue >= U) {
+      setMessage(`⚠️ Entrez un nombre entre ${L} et ${U} !`);
+      setShowToast(true);
+      setShake(true); // active animation
+      setTimeout(() => setShake(false), 500); // reset après 0.5s
+      return;
+    }
+
+    if (numValue === guess) {
+      return showMessage(`🎉 Vous avez gagné en ${attempt + 1} essais !`, true);
+    }
+
+    if (numValue < guess) {
+      setL(numValue);
+      return showMessage("Plus petit !");
+    }
+
+    if (numValue > guess) {
+      setU(numValue);
+      return showMessage("Plus grand !");
+    }
+  };
+
+  const resetGame = () => {
+    setGuess(getRandomInt(0, 1000));
+    setValue("");
+    setMessage("");
+    setL(0);
+    setU(1000);
+    setWin(false);
+    setShowToast(false);
+    setAttempt(0);
+  };
+
+  useEffect(() => {
+    resetGame();
+  }, []);
+
+  // Disparition auto du toast après 5s
+  useEffect(() => {
+    if (showToast) {
+      const timer = setTimeout(() => setShowToast(false), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [showToast]);
+
+  return (
+    <div className="flex flex-col justify-center items-center mt-5">
+      <h1 className="badge badge-soft badge-success items-center">
+        GUESS SOULD BE FUN🎉
+      </h1>
+      <p>{guess}</p>
+
+      {/* On affiche seulement si le jeu n’est pas gagné */}
+      {!win && (
+        <div className="flex w-full items-center justify-center mt-30">
+          <div className="badge badge-ghost">{L}</div>
+          <input
+            type="number"
+            className={`input ${shake ? "shake" : ""}`}
+            required
+            placeholder="Type a number between 0 to 1000"
+            min="0"
+            max="1000"
+            title="Must be between be 0 to 1000"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <div className="badge badge-ghost">{U}</div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      )}
+
+      <span>
+        {showToast && (
+          <div className="toast toast-end">
+            <div className={win ? `alert alert-success` : `alert alert-info`}>
+              <span>{message}</span>
+            </div>
+          </div>
+        )}
+      </span>
+
+      {!win ? (
+        <button
+          className="btn btn-soft btn-info mt-5 rouded"
+          onClick={() => validateNumber()}
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+          Valider
+        </button>
+      ) : (
+        <div>
+          <button
+            className="btn btn-soft btn-info mt-5 rouded"
+            onClick={() => resetGame()}
+          >
+            🔄 Rejouer
+          </button>
+          <p>avec {attempt} essaie</p>
+        </div>
+      )}
+
+      {!win && <p className="validator-hint">Must be between be 0 to 1000</p>}
     </div>
   );
 }
