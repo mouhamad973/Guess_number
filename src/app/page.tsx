@@ -78,36 +78,32 @@ export default function Home() {
   }, [showToast]);
 
   return (
-    <div className="flex flex-col justify-center items-center mt-5">
+    <div className="flex flex-col  justify-center items-center mt-5">
       <h1 className="badge badge-soft badge-success items-center">
         GUESS SOULD BE FUN🎉
       </h1>
       <p>{guess}</p>
-
-      {/* On affiche seulement si le jeu n’est pas gagné */}
-      {!win && (
-        <div className="flex w-full items-center justify-center mt-30">
-          <div className="badge badge-ghost">{L}</div>
-          <input
-            type="number"
-            className={`input ${shake ? "shake" : ""}`}
-            required
-            placeholder="Type a number between 0 to 1000"
-            min="0"
-            max="1000"
-            title="Must be between be 0 to 1000"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
-          <div className="badge badge-ghost">{U}</div>
-        </div>
-      )}
+      <div className="flex w-full items-center justify-center mt-30">
+        <div className="badge badge-ghost">{L}</div>
+        <input
+          type="number"
+          className={`input ${shake ? "shake" : ""}`}
+          required
+          placeholder="Type a number between 0 to 1000"
+          min="0"
+          max="1000"
+          title="Must be between be 0 to 1000"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <div className="badge badge-ghost">{U}</div>
+      </div>
 
       <span>
         {showToast && (
           <div className="toast toast-end">
             <div className={win ? `alert alert-success` : `alert alert-info`}>
-              <span>{message}</span>
+              <span>{win && message}</span>
             </div>
           </div>
         )}
@@ -132,7 +128,7 @@ export default function Home() {
         </div>
       )}
 
-      {!win && <p className="validator-hint">Must be between be 0 to 1000</p>}
+      <p className="validator-hint">Must be between be 0 to 1000</p>
     </div>
   );
 }
